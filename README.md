@@ -1,20 +1,37 @@
-# MI Megoldások a Kibervédelemben — YARA Malware Classification
+# MI Megoldások a Kibervédelemben — YARA Malware Clustering
 
-Machine learning pipeline for classifying Windows PE malware samples based on features extracted by YARA rules.
+Unsupervised clustering pipeline for Windows PE malware samples based on features extracted by YARA rules.
 
 **Course:** MI Megoldások a Kibervédelemben (Óbudai Egyetem, 2026/27/1)  
-**Team:** Gyula, Attila, József
+**Team:** József, Gyula, Attila
 
 ---
 
 ## Project Overview
 
-The instructor ran YARA rules (`peinfo2.yara`) on ~38,000 PE binaries and provided the raw extraction output. We built a pipeline that:
+The instructor ran YARA rules (`peinfo2.yara`) on ~38,000 PE binaries and provided the raw extraction output. The project is **100% Unsupervised** — no labels are used. Each team member benchmarks a pair of clustering algorithms on the same `dataset_v2.csv` dataset, then we merge results into a unified comparison table.
 
-1. **Parses** the raw YARA output into a structured dataset (`build_dataset.py`)
-2. **Explores** the data with EDA, PCA, K-Means clustering, and Isolation Forest (`eda_and_clustering.py`, `advanced_visualization.py`)
-3. **Classifies** samples with Random Forest and XGBoost (`ml_pipeline_skeleton.py`)
-4. **Explains** model decisions with SHAP values (`shap_explainer.py`)
+### Team Assignments
+
+| Member | Algorithms | Approach |
+|--------|-----------|----------|
+| **József** | K-Means, MiniBatchKMeans | Centroid-based |
+| **Gyula** | DBSCAN, HDBSCAN | Density-based |
+| **Attila** | GMM, BIRCH | Probabilistic / Hierarchical |
+
+### Standard Metrics (everyone must report these)
+
+Every experiment script must output a CSV with these exact columns so we can merge them:
+
+| Column Name | Description |
+|-------------|-------------|
+| `Algorithm` | Algorithm name (e.g. KMeans, DBSCAN, GMM) |
+| `Params` | Key parameter (e.g. K=3, eps=0.5, n_components=4) |
+| `Num_Clusters` | Number of clusters found |
+| `Silhouette_Score` | Silhouette coefficient (`sample_size=10000`, `random_state=42`); higher is better |
+| `Davies_Bouldin_Index` | Davies-Bouldin index; lower is better |
+| `Calinski_Harabasz_Index` | Calinski-Harabasz index; higher is better |
+| `Runtime_sec` | Wall-clock runtime in seconds |
 
 ### Features (10, all numeric)
 
@@ -43,77 +60,41 @@ cd MI-Megoldasok-Yara
 pip install -r requirements.txt
 ```
 
-### 2. Run the EDA pipeline (no labels needed)
+### 2. Run EDA (no labels needed)
 
 ```bash
 python eda_and_clustering.py
 python advanced_visualization.py
 ```
 
-This generates:
-- `correlation_matrix.png` — feature correlation heatmap
-- `elbow_plot.png` — optimal K selection
-- `pca_kmeans_clusters.png` — PCA 2D projection with K-Means clusters
-- `pca_cumulative.png` — cumulative explained variance
-- `tsne_clusters.png` — t-SNE colored by K-Means clusters
-- `tsne_anomalies.png` — t-SNE colored by Isolation Forest anomalies
-- `dataset_v2_clustered.csv` — dataset with cluster labels
-
-### 3. Run the ML pipeline (dummy labels)
+### 3. Run József's K-Means benchmark
 
 ```bash
-python ml_pipeline_skeleton.py
+python experiment_kmeans.py
 ```
 
-This trains Random Forest and XGBoost with 5-fold cross-validation and prints Accuracy, Precision, Recall, F1, and ROC-AUC. Currently uses random dummy labels (~50% accuracy expected).
+Outputs:
+- `results_kmeans.csv` — metric table for K-Means & MiniBatchKMeans (K=2..10)
+- `kmeans_metrics_comparison.png` — Silhouette & Davies-Bouldin curves
 
-### 4. Run SHAP explainability
+### 4. Run Gyula's density-based benchmark
 
 ```bash
-python shap_explainer.py
+python experiment_dbscan.py   # (Gyula's script)
 ```
 
-Generates `shap_summary_dummy.png` — a beeswarm plot showing each feature's impact on predictions.
-
----
-
-## When the Real Labels Arrive
-
-When the instructor provides the `sha256 -> label` CSV mapping, follow these steps:
-
-### Step 1: Place the label file
-
-Save the instructor's CSV (expected format: `sha256,label`) in the project root, e.g., `labels.csv`.
-
-### Step 2: Update `ml_pipeline_skeleton.py`
-
-Open `ml_pipeline_skeleton.py` and find the `load_data()` function. Replace the dummy label block:
-
-```python
-# TODO: Replace with real labels!
-rng = np.random.default_rng(RANDOM_STATE)
-df[LABEL_COL] = rng.integers(0, 2, size=len(df))
-```
-
-With:
-
-```python
-labels_df = pd.read_csv("labels.csv")
-df = df.merge(labels_df, on="sha256", how="inner")
-```
-
-### Step 3: Re-run the pipeline
+### 5. Run Attila's probabilistic benchmark
 
 ```bash
-python ml_pipeline_skeleton.py    # Train & evaluate with real labels
-python shap_explainer.py          # SHAP on real predictions
+python experiment_gmm.py      # (Attila's script)
 ```
 
-### Step 4: If multi-class labels
+### 6. Merge all results
 
-If the instructor provides more than 2 classes, update `evaluate_model()` in `ml_pipeline_skeleton.py`:
-- Change `roc_auc_score` to use `multi_class="ovr"` and `average="weighted"`
-- The XGBoost `eval_metric` may need `"mlogloss"` instead of `"logloss"`
+```bash
+# Concatenate all result CSVs for the final comparison:
+# results_kmeans.csv + results_dbscan.csv + results_gmm.csv
+```
 
 ---
 
@@ -122,15 +103,18 @@ If the instructor provides more than 2 classes, update `evaluate_model()` in `ml
 ```
 MI-Megoldasok-Yara/
 ├── archive_phase1/              # Legacy pipeline (archived)
+├── archive_supervised_draft/    # Supervised draft scripts (archived, not used)
+│   ├── ml_pipeline_skeleton.py  # RF + XGBoost (requires labels)
+│   └── shap_explainer.py       # SHAP explainability (requires labels)
 ├── Instrukciók/                 # Instructor materials (.tgz in .gitignore)
 ├── data/raw/                    # Extracted YARA output (.gitignore)
 ├── build_dataset.py             # Raw YARA output -> dataset_v2.csv
 ├── eda_and_clustering.py        # EDA: correlation, PCA, K-Means, cluster profiling
 ├── advanced_visualization.py    # t-SNE + Isolation Forest
-├── ml_pipeline_skeleton.py      # RF + XGBoost classification pipeline
-├── shap_explainer.py            # SHAP feature importance
+├── experiment_kmeans.py         # József: K-Means & MiniBatchKMeans benchmark
 ├── dataset_v2.csv               # Base dataset (38161 samples, 10 features)
 ├── dataset_v2_clustered.csv     # Dataset + K-Means cluster column
+├── results_kmeans.csv           # K-Means benchmark results
 ├── requirements.txt             # Python dependencies
 ├── claude_context.md            # Project state & architectural decisions
 ├── peinfo1.yara                 # YARA rules (basic)
@@ -140,10 +124,18 @@ MI-Megoldasok-Yara/
 
 ---
 
-## Key Findings (Unsupervised, pre-label)
+## Key Findings (Unsupervised EDA)
 
 - **3 natural clusters** found by K-Means (Elbow method): a dominant group (71%), a low-entropy group (28%), and a small outlier group (0.7%)
 - **Cluster 2 outliers** have 10x more sections, 28x more resources, and 10x more DLLs than average — likely packed/obfuscated binaries
 - **73.2% overlap** between K-Means Cluster 2 and Isolation Forest anomalies — cross-validation of the outlier signal
-- **PCA:** 8 components needed for 90% variance, 9 for 95% — features carry independent information, no dimension reduction recommended
+- **PCA:** 8 components needed for 90% variance, 9 for 95% — features carry independent information
 - **Strongest correlations:** NumberOfSections - ImportedDLLCount (0.50), NumberOfImportedFunctions - ImportedDLLCount (0.49)
+
+---
+
+## Preprocessing (standard for all team members)
+
+1. Load `dataset_v2.csv` (38,161 samples, 10 numeric features)
+2. Median imputation for missing values (`MaxSectionEntropy`: 538 NaN, 1.4%)
+3. StandardScaler normalization

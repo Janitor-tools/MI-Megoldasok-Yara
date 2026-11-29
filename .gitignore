@@ -11,6 +11,7 @@ dataset.csv
 !shap_summary_dummy.png
 !tsne_clusters.png
 !tsne_anomalies.png
+!kmeans_metrics_comparison.png
 models/*.joblib
 data/samples/
 data/raw/
