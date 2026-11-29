@@ -132,7 +132,12 @@ def build() -> None:
         ("• data2.tgz → build_dataset.py → dataset_v2.csv (10 feature + sha256)", 14, False),
         ("• 100% Unsupervised: nincs osztálycímke → klaszterezés", 14, False),
         ("• Reális SOC szcenárió: ismeretlen minták csoportosítása", 14, False),
-        ("", 10, False),
+        ("", 8, False),
+        ("Csapat-felosztás (3 fő, azonos 10 feature):", 14, True),
+        ("• Szabados Jozef — K-Means, MiniBatchKMeans + pipeline/EDA", 13, False),
+        ("• Éder Gyula — DBSCAN, HDBSCAN", 13, False),
+        ("• Géczi Attila — GMM, BIRCH", 13, False),
+        ("", 8, False),
         ("Pipeline: Előkészítés → EDA → 6 algoritmus × 54 konfiguráció → összehasonlítás", 14, True),
     ])
     add_notes(slide,
@@ -210,7 +215,7 @@ def build() -> None:
 
     # === SLIDE 6: K-Means benchmark (image + text) ===
     slide = prs.slides.add_slide(text_img_layout)
-    slide.placeholders[0].text = "Centroid-alapú: K-Means vs MiniBatchKMeans"
+    slide.placeholders[0].text = "Centroid-alapú: K-Means vs MiniBatchKMeans (Szabados Jozef)"
     add_image_to_placeholder(slide, 1, "kmeans_metrics_comparison.png")
     set_ph_multiline(slide.placeholders[2], [
         ("K-Means győz minőségben:", 14, True),
@@ -235,7 +240,7 @@ def build() -> None:
     slide = prs.slides.add_slide(content_layout)
     slide.placeholders[0].text = "Sűrűség-, valószínűségi és hierarchikus modellek"
     set_ph_multiline(slide.placeholders[1], [
-        ("DBSCAN | HDBSCAN | GMM | BIRCH — 36 konfiguráció tesztelve", None, True),
+        ("Éder Gyula — DBSCAN/HDBSCAN  |  Géczi Attila — GMM/BIRCH  (36 konfiguráció)", None, True),
     ])
     set_ph_multiline(slide.placeholders[13], [
         ("DBSCAN — erősen paraméterfüggő", 15, True),

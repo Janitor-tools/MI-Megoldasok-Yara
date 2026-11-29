@@ -209,11 +209,46 @@ def build() -> None:
         style="Normal"
     )
 
+    doc.add_paragraph("Szakmai háttér és motiváció", style="Heading 2")
+    doc.add_paragraph(
+        "A statikus Windows PE elemzés a modern kártevő-elemzés egyik alapvető módszere: "
+        "a PE header struktúrából futtatás nélkül nyerhetők ki olyan jellemzők "
+        "(szekciószám, entrópia, import-tábla mérete), amelyek a kártevő-családokra jellemző "
+        "mintázatokat mutatnak. A YARA szabályalapú jellemzőkinyerés ipari szinten "
+        "bevált megoldás: gyors, skálázható, és a minták végrehajtása nélkül "
+        "alkalmazható, így biztonságos előszűrésre és triázsra egyaránt megfelel. "
+        "A felügyelet nélküli klaszterezés különösen fontos zero-day és ismeretlen "
+        "családú kártevők esetén, ahol címkézett adat nem áll rendelkezésre.",
+        style="Normal"
+    )
+
+    doc.add_paragraph("Módszertani keret és kiértékelési metrikák", style="Heading 2")
+    doc.add_paragraph(
+        "A benchmarkban három eltérő klaszterezési paradigmát vizsgáltunk: "
+        "(1) centroid-alapú algoritmusok (K-Means, MiniBatchKMeans), amelyek K darab "
+        "középpont köré szervezik a mintákat; "
+        "(2) sűrűség-alapú algoritmusok (DBSCAN, HDBSCAN), amelyek a sűrű régiókat "
+        "klaszterekként, a ritka pontokat zajként azonosítják; "
+        "(3) valószínűségi és hierarchikus algoritmusok (GMM, BIRCH), amelyek Gauss-eloszlás-"
+        "keveréket, illetve a CF-fa (Clustering Feature Tree) hierarchiát használják.",
+        style="Normal"
+    )
+    doc.add_paragraph(
+        "A kiértékeléshez három belső validációs metrikát használtunk: "
+        "a Silhouette Score a klaszteren belüli koherenciát és a klaszterek közötti "
+        "szepariációt méri (−1-től +1-ig, magasabb a jobb); "
+        "a Davies–Bouldin Index a klaszterek átlagátmérőjét és középpontjaik "
+        "távolságát veti össze (alacsonyabb a jobb); "
+        "a Calinski–Harabasz Index a klaszterek közötti és klaszteren belüli szórás "
+        "arányát fejezi ki (magasabb a jobb).",
+        style="Normal"
+    )
+
     doc.add_paragraph("Adatforrás", style="Heading 2")
     doc.add_paragraph(
         "Az oktató a peinfo2.yara YARA szabályt futtatta közel 38 000 PE binárison. "
         "A nyers adat (data2.tgz) 38 161 fájl YARA kimenetét tartalmazza. A build_dataset.py "
-        "szkript ezt alakítja strukturált CSV formátumba (dataset_v2.csv: 38 161 sor, 10 numerikus "
+        "szkript ezt alakítja struktúrált CSV formátumba (dataset_v2.csv: 38 161 sor, 10 numerikus "
         "feature + sha256 azonosító).",
         style="Normal"
     )
@@ -225,6 +260,30 @@ def build() -> None:
         "környezetben gyakran ismeretlen mintákat kell csoportosítani viselkedési mintázatok alapján, "
         "mielőtt a malware elemzők manuálisan kategorizálnák őket.",
         style="Normal"
+    )
+
+    doc.add_paragraph("Csapat-munkamegosztás", style="Heading 2")
+    doc.add_paragraph(
+        "A benchmarkot háromfős csapatban végeztük. Minden tag ugyanazon a 10 feature-ön "
+        "(és előkészítő pipeline-on) dolgozott, de különböző algoritmuscsaládokat vizsgált:",
+        style="Normal"
+    )
+    add_table(doc,
+        ["Tag (ABC)", "Algoritmusok", "Feladatkör"],
+        [
+            ["Éder Gyula",
+             "DBSCAN, HDBSCAN",
+             "Sűrűség-alapú algoritmusok — eps, min_samples, min_cluster_size "
+             "paraméterezés és zajarány-elemzés"],
+            ["Géczi Attila",
+             "GMM, BIRCH",
+             "Valószínűségi és hierarchikus algoritmusok — komponensszám, "
+             "kovariancia-típus és threshold vizsgálat"],
+            ["Szabados Jozef",
+             "K-Means, MiniBatchKMeans",
+             "Közös adatelőkészítő pipeline, EDA/t-SNE/Isolation Forest, "
+             "centroid-alapú algoritmusok és közös kiértékelő keretrendszer"],
+        ]
     )
 
     # === 2. FEATURE ENGINEERING ===
