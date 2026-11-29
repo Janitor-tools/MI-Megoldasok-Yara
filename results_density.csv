@@ -1,0 +1,13 @@
+Algorithm,Params,Num_Clusters,Silhouette_Score,Davies_Bouldin_Index,Calinski_Harabasz_Index,Runtime_sec,Noise_Ratio_pct
+DBSCAN,"eps=0.5, min_samples=10",103,-0.140959,0.677897,748.7,2.1247,8.3
+DBSCAN,"eps=0.5, min_samples=50",27,-0.015872,0.632811,2339.98,5.1065,17.95
+DBSCAN,"eps=1.0, min_samples=10",25,0.032492,0.502538,1252.51,10.1977,2.33
+DBSCAN,"eps=1.0, min_samples=50",12,0.23996,0.540023,2607.62,10.1538,4.99
+DBSCAN,"eps=1.5, min_samples=10",15,0.371462,0.423467,1940.23,15.4387,0.96
+DBSCAN,"eps=1.5, min_samples=50",6,0.372297,0.507116,5022.08,15.6683,2.0
+DBSCAN,"eps=2.0, min_samples=10",15,0.344546,0.545433,1521.22,22.9299,0.48
+DBSCAN,"eps=2.0, min_samples=50",6,0.373142,0.516841,4930.52,20.679,1.27
+HDBSCAN,min_cluster_size=50,124,0.7637,0.431473,18762.08,15.7762,44.71
+HDBSCAN,min_cluster_size=150,42,0.796165,0.366826,27502.81,18.5934,56.83
+HDBSCAN,min_cluster_size=500,10,0.646788,0.538409,8585.42,23.904,54.73
+HDBSCAN,min_cluster_size=1000,5,0.422728,0.745207,8059.86,34.0984,51.14

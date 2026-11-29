@@ -81,11 +81,32 @@ MI-Megoldasok-Yara/
 - **Isolation Forest:** 1908 anomália (5.0%)
 - **Keresztvalidáció:** K-Means Cluster 2 minták 73.2%-a IF anomália is
 
-## K-Means benchmark eredmények (2026-11-29)
-- **Fájl:** `experiment_kmeans.py`
-- **Algoritmusok:** KMeans és MiniBatchKMeans, K=2..10
-- **Eredmények:** `results_kmeans.csv`, `kmeans_metrics_comparison.png`
-- Részletes számok a results_kmeans.csv-ben
+## Teljes klaszterezési benchmark eredmények (2026-11-29)
+
+### Futtatott szkriptek
+- `experiment_kmeans.py` — KMeans & MiniBatchKMeans, K=2..10
+- `experiment_density.py` — DBSCAN (8 param kombináció) & HDBSCAN (4 min_cluster_size)
+- `experiment_prob_hier.py` — GMM (6 n_components × 2 cov_type) & BIRCH (6 n_clusters × 2 threshold)
+- `compare_all_models.py` — 54 konfiguráció összefésülése, top kiválasztás, prezentációs ábra
+
+### Top eredmények (Silhouette alapján)
+| Algoritmus | Params | Klaszterek | Silhouette | DBI | CHI | Futásidő |
+|-----------|--------|------------|------------|-----|-----|---------|
+| **BIRCH** | n=4, thr=1.5 | 4 | **0.8946** | **0.2136** | 2507 | 0.78s |
+| HDBSCAN | min_cluster_size=150 | 42 | 0.7962 | 0.3668 | 27503 | 18.59s |
+| DBSCAN | eps=2.0, min_samples=50 | 6 | 0.3731 | 0.5168 | 4931 | 20.68s |
+| KMeans | K=2 | 2 | 0.3748 | 1.5064 | 4421 | 0.16s |
+| GMM | n=2, cov=full | 2 | 0.3457 | 2.8041 | 2435 | 1.16s |
+| MiniBatchKMeans | K=8 | 8 | 0.2715 | 1.1823 | 4356 | 0.04s |
+
+**Győztes:** BIRCH (n_clusters=4, threshold=1.5) — Sil=0.89, DBI=0.21
+**Megjegyzés:** A BIRCH és HDBSCAN kiugróan magas Silhouette-je részben azért, mert a BIRCH thr=1.5-tel durván szeparálja a pontokat, az HDBSCAN pedig ~50% zajt dob el és csak a sűrű magokat értékeli.
+
+### Generált fájlok
+- `results_kmeans.csv`, `results_density.csv`, `results_prob_hier.csv`
+- `results_master_comparison.csv` — összevont tábla (54 sor)
+- `kmeans_metrics_comparison.png`, `density_metrics_comparison.png`, `prob_hier_metrics_comparison.png`
+- `master_algorithm_comparison.png` — prezentáció-kész összehasonlítás
 
 ## Archivált supervised kód
 - `archive_supervised_draft/ml_pipeline_skeleton.py` — RF + XGBoost pipeline (label-re várt)

@@ -12,6 +12,9 @@ dataset.csv
 !tsne_clusters.png
 !tsne_anomalies.png
 !kmeans_metrics_comparison.png
+!density_metrics_comparison.png
+!prob_hier_metrics_comparison.png
+!master_algorithm_comparison.png
 models/*.joblib
 data/samples/
 data/raw/

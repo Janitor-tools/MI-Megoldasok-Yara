@@ -67,34 +67,24 @@ python eda_and_clustering.py
 python advanced_visualization.py
 ```
 
-### 3. Run József's K-Means benchmark
+### 3. Run all clustering benchmarks
 
 ```bash
-python experiment_kmeans.py
+python experiment_kmeans.py      # K-Means & MiniBatchKMeans (K=2..10)
+python experiment_density.py     # DBSCAN & HDBSCAN
+python experiment_prob_hier.py   # GMM & BIRCH
+```
+
+### 4. Run master comparison
+
+```bash
+python compare_all_models.py     # Merges all results, selects best configs, generates chart
 ```
 
 Outputs:
-- `results_kmeans.csv` — metric table for K-Means & MiniBatchKMeans (K=2..10)
-- `kmeans_metrics_comparison.png` — Silhouette & Davies-Bouldin curves
-
-### 4. Run Gyula's density-based benchmark
-
-```bash
-python experiment_dbscan.py   # (Gyula's script)
-```
-
-### 5. Run Attila's probabilistic benchmark
-
-```bash
-python experiment_gmm.py      # (Attila's script)
-```
-
-### 6. Merge all results
-
-```bash
-# Concatenate all result CSVs for the final comparison:
-# results_kmeans.csv + results_dbscan.csv + results_gmm.csv
-```
+- `results_kmeans.csv`, `results_density.csv`, `results_prob_hier.csv` — per-family metric tables
+- `results_master_comparison.csv` — merged table (54 configurations)
+- `master_algorithm_comparison.png` — presentation-ready bar chart
 
 ---
 
@@ -111,10 +101,16 @@ MI-Megoldasok-Yara/
 ├── build_dataset.py             # Raw YARA output -> dataset_v2.csv
 ├── eda_and_clustering.py        # EDA: correlation, PCA, K-Means, cluster profiling
 ├── advanced_visualization.py    # t-SNE + Isolation Forest
-├── experiment_kmeans.py         # József: K-Means & MiniBatchKMeans benchmark
+├── experiment_kmeans.py         # K-Means & MiniBatchKMeans benchmark
+├── experiment_density.py        # DBSCAN & HDBSCAN benchmark
+├── experiment_prob_hier.py      # GMM & BIRCH benchmark
+├── compare_all_models.py        # Master comparison across all 6 algorithms
 ├── dataset_v2.csv               # Base dataset (38161 samples, 10 features)
 ├── dataset_v2_clustered.csv     # Dataset + K-Means cluster column
 ├── results_kmeans.csv           # K-Means benchmark results
+├── results_density.csv          # Density-based benchmark results
+├── results_prob_hier.csv        # GMM & BIRCH benchmark results
+├── results_master_comparison.csv # Merged master table (54 configs)
 ├── requirements.txt             # Python dependencies
 ├── claude_context.md            # Project state & architectural decisions
 ├── peinfo1.yara                 # YARA rules (basic)
@@ -124,13 +120,26 @@ MI-Megoldasok-Yara/
 
 ---
 
-## Key Findings (Unsupervised EDA)
+## Key Findings
 
+### EDA (Unsupervised)
 - **3 natural clusters** found by K-Means (Elbow method): a dominant group (71%), a low-entropy group (28%), and a small outlier group (0.7%)
 - **Cluster 2 outliers** have 10x more sections, 28x more resources, and 10x more DLLs than average — likely packed/obfuscated binaries
 - **73.2% overlap** between K-Means Cluster 2 and Isolation Forest anomalies — cross-validation of the outlier signal
 - **PCA:** 8 components needed for 90% variance, 9 for 95% — features carry independent information
-- **Strongest correlations:** NumberOfSections - ImportedDLLCount (0.50), NumberOfImportedFunctions - ImportedDLLCount (0.49)
+
+### Algorithm Comparison (best config per algorithm, by Silhouette)
+
+| Algorithm | Params | Clusters | Silhouette | DBI | CHI | Runtime |
+|-----------|--------|----------|------------|-----|-----|---------|
+| **BIRCH** | n=4, thr=1.5 | 4 | **0.8946** | **0.2136** | 2507 | 0.78s |
+| HDBSCAN | min_cluster_size=150 | 42 | 0.7962 | 0.3668 | 27503 | 18.59s |
+| DBSCAN | eps=2.0, min_samples=50 | 6 | 0.3731 | 0.5168 | 4931 | 20.68s |
+| KMeans | K=2 | 2 | 0.3748 | 1.5064 | 4421 | 0.16s |
+| GMM | n=2, cov=full | 2 | 0.3457 | 2.8041 | 2435 | 1.16s |
+| MiniBatchKMeans | K=8 | 8 | 0.2715 | 1.1823 | 4356 | 0.04s |
+
+**Winner:** BIRCH (n_clusters=4, threshold=1.5) with Silhouette=0.89 and DBI=0.21
 
 ---
 
