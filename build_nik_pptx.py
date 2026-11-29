@@ -248,14 +248,14 @@ def build() -> None:
         ("  n=2, full cov → Sil=0.35, DBI=2.80 (leggyengébb DBI)", 13, False),
         ("", 6, False),
         ("BIRCH — mindkét metrikán abszolút győztes!", 15, True),
-        ("  n=4, thr=1.5 → Sil=0.89, DBI=0.21 (de aggresszív előszűrés!)", 13, False),
+        ("  n=4, thr=1.5 → Sil=0.89, DBI=0.21 (de agresszív előszűrés!)", 13, False),
     ])
     add_notes(slide,
         "Itt a másik 4 algoritmust mutatom be. A DBSCAN erősen paraméterfüggő: eps=0.5-nál "
         "103 klasztert talál, eps=2.0-nál viszont 6-ot. Az HDBSCAN kiváló Silhouette-et ér el, "
         "de a minták 57%-át zajnak minősíti. A GMM a leggyengébb — a Gauss-feltételezés nem illik "
         "a PE feature-ök eloszlására. A BIRCH a nyers számok alapján nyer, de a magas threshold "
-        "aggresszív előszűrést jelent.")
+        "agresszív előszűrést jelent.")
 
     # === SLIDE 8: Master comparison (image + text) ===
     slide = prs.slides.add_slide(text_img_layout)
@@ -286,7 +286,7 @@ def build() -> None:
     ])
     set_ph_multiline(slide.placeholders[13], [
         ("A Silhouette-paradoxon:", 15, True),
-        ("• BIRCH thr=1.5: aggresszív CF-fa előszűrés → alacsony K-nál 1 klasztert hoz létre", 13, False),
+        ("• BIRCH thr=1.5: agresszív CF-fa előszűrés → alacsony K-nál 1 klasztert hoz létre", 13, False),
         ("• HDBSCAN: 57% zaj eldobása → csak a legsűrűbb magokat értékeli", 13, False),
         ("• K-Means: 100% lefedettség, fair benchmark → alacsonyabb, de VALÓS Silhouette", 13, False),
         ("→ Metrikák NEM összehasonlíthatók különböző lefedettségű algoritmusok között!", 13, True),

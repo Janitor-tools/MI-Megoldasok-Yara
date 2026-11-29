@@ -117,20 +117,56 @@ def build() -> None:
         elif i == 17:
             p.text = ""
 
-    # Delete all paragraphs from index 13 onwards (after cover title/authors)
     body = doc.element.body
+    ns = {
+        'mc': 'http://schemas.openxmlformats.org/markup-compatibility/2006',
+        'w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
+    }
+
+    # Delete all paragraphs from index 13 onwards
     paras_to_remove = [doc.paragraphs[i]._element for i in range(13, len(doc.paragraphs))]
     for elem in paras_to_remove:
         body.remove(elem)
 
-    # Delete sample/instruction tables (keep table 0=header, 1=cover info, 2=signature)
-    tables_to_remove = [doc.tables[ti]._element for ti in range(3, len(doc.tables))]
+    # Delete template tables: table 1 (Gipsz Jakab/OE-NIK), table 2 (signature), and any beyond
+    tables_to_remove = [doc.tables[ti]._element for ti in range(1, len(doc.tables))]
     for elem in tables_to_remove:
         body.remove(elem)
 
-    # Remove table 2 (signature block) too - not needed for a course doc
-    if len(doc.tables) > 2:
-        body.remove(doc.tables[2]._element)
+    # Remove leftover AlternateContent (textboxes from template)
+    for ac in body.findall('.//mc:AlternateContent', ns):
+        parent = ac.getparent()
+        if parent is not None:
+            parent.remove(ac)
+
+    # Remove leftover SDT elements (old TOC)
+    for sdt in list(body.findall('w:sdt', ns)):
+        body.remove(sdt)
+
+    doc.add_page_break()
+
+    # === TABLE OF CONTENTS ===
+    toc_heading = doc.add_paragraph("Tartalomjegyzék", style="Heading 1")
+    # Insert a Word TOC field (updates with F9 in Word)
+    from docx.oxml.ns import qn
+    from docx.oxml import OxmlElement
+    toc_para = doc.add_paragraph()
+    run = toc_para.add_run()
+    fldChar1 = OxmlElement('w:fldChar')
+    fldChar1.set(qn('w:fldCharType'), 'begin')
+    run._element.append(fldChar1)
+    instrText = OxmlElement('w:instrText')
+    instrText.set(qn('xml:space'), 'preserve')
+    instrText.text = ' TOC \\o "1-3" \\h \\z \\u '
+    run._element.append(instrText)
+    fldChar2 = OxmlElement('w:fldChar')
+    fldChar2.set(qn('w:fldCharType'), 'separate')
+    run._element.append(fldChar2)
+    toc_run = toc_para.add_run("(Frissítsd az F9 billentyűvel a Wordben)")
+    toc_run.italic = True
+    fldChar3 = OxmlElement('w:fldChar')
+    fldChar3.set(qn('w:fldCharType'), 'end')
+    toc_run._element.append(fldChar3)
 
     doc.add_page_break()
 
@@ -275,9 +311,9 @@ def build() -> None:
     add_table(doc,
         ["Klaszter", "Arány", "Jellemzés"],
         [
-            ["Cluster 1", "71.1% (27 131)", "Tipikus malware - kozepes meret, magas entropia (6.92)"],
-            ["Cluster 0", "28.2% (10 776)", "Alacsony entropiaju - FileEntropy 4.85, keves import"],
-            ["Cluster 2", "0.7% (254)", "Komplex outlierek - 10.3x szekcio, 28.3x eroforras"],
+            ["Cluster 1", "71.1% (27 131)", "Tipikus malware – közepes méret, magas entrópia (6.92)"],
+            ["Cluster 0", "28.2% (10 776)", "Alacsony entrópiájú – FileEntropy 4.85, kevés import"],
+            ["Cluster 2", "0.7% (254)", "Komplex outlierek – 10.3x szekció, 28.3x erőforrás"],
         ]
     )
 
@@ -363,10 +399,10 @@ def build() -> None:
         style="Normal"
     )
     doc.add_paragraph(
-        "BIRCH (threshold=1.5): A magas threshold aggresszív előszűrést jelent. A CF-fa (Clustering "
+        "BIRCH (threshold=1.5): A magas threshold agresszív előszűrést jelent. A CF-fa (Clustering "
         "Feature Tree) nagy sugarú csomópontokat épít. Az alacsony n_clusters (2–3) konfigurációknál "
-        "egyetlen klasztert hoz letre, ami azt jelzi, hogy a thr=1.5 mellett az osszes pont azonos "
-        "kornyekbe esik.",
+        "egyetlen klasztert hoz létre, ami azt jelzi, hogy a thr=1.5 mellett az összes pont azonos "
+        "környékbe esik.",
         style="Normal"
     )
     doc.add_paragraph(
@@ -376,7 +412,7 @@ def build() -> None:
         style="Normal"
     )
     doc.add_paragraph(
-        "K-Means (K=2): 100% lefedettség — minden mintát beosztja, egy pontot sem dob el. "
+        "K-Means (K=2): 100% lefedettség – minden mintát besorol, egy pontot sem dob el. "
         "A 0.37-es Silhouette az összes 38 161 mintára vonatkozik. Ez a legfairebb benchmark.",
         style="Normal"
     )
