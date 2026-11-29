@@ -1,7 +1,7 @@
 # MI Megoldások a Kibervédelemben — Projekt Dokumentáció
 
 **Óbudai Egyetem, 2026/27/1. félév**  
-**Csapat:** Szabados József, Éder Gyula, Attila  
+**Csapat:** Éder Gyula, Géczi Attila, Szabados Jozef  
 **Dátum:** 2026. november
 
 ---

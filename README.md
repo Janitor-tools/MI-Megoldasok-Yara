@@ -3,7 +3,7 @@
 Unsupervised clustering pipeline for Windows PE malware samples based on features extracted by YARA rules.
 
 **Course:** MI Megoldások a Kibervédelemben (Óbudai Egyetem, 2026/27/1)  
-**Team:** József, Gyula, Attila
+**Team:** Éder Gyula, Géczi Attila, Szabados Jozef
 
 ---
 
@@ -15,9 +15,9 @@ The instructor ran YARA rules (`peinfo2.yara`) on ~38,000 PE binaries and provid
 
 | Member | Algorithms | Approach |
 |--------|-----------|----------|
-| **József** | K-Means, MiniBatchKMeans | Centroid-based |
-| **Gyula** | DBSCAN, HDBSCAN | Density-based |
-| **Attila** | GMM, BIRCH | Probabilistic / Hierarchical |
+| **Szabados Jozef** | K-Means, MiniBatchKMeans | Centroid-based |
+| **Éder Gyula** | DBSCAN, HDBSCAN | Density-based |
+| **Géczi Attila** | GMM, BIRCH | Probabilistic / Hierarchical |
 
 ### Standard Metrics (everyone must report these)
 
