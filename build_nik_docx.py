@@ -117,34 +117,20 @@ def build() -> None:
         elif i == 17:
             p.text = ""
 
-    # Clear everything from paragraph 19 onwards (form fields, body text, etc.)
-    # Keep paragraphs but clear their text first, then we'll add new content
-    # Actually, it's easier to delete body paragraphs and add new ones
+    # Delete all paragraphs from index 13 onwards (after cover title/authors)
+    body = doc.element.body
+    paras_to_remove = [doc.paragraphs[i]._element for i in range(13, len(doc.paragraphs))]
+    for elem in paras_to_remove:
+        body.remove(elem)
 
-    # Find first Heading 1 or the declaration section and clear from there
-    # Paragraphs 36+ are "HALLGATÓI NYILATKOZAT" and body content
-    # We'll clear from paragraph 19 (after cover page "A feladat:" section)
+    # Delete sample/instruction tables (keep table 0=header, 1=cover info, 2=signature)
+    tables_to_remove = [doc.tables[ti]._element for ti in range(3, len(doc.tables))]
+    for elem in tables_to_remove:
+        body.remove(elem)
 
-    # Remove paragraphs from index 19 onwards by clearing them
-    # Then remove sample tables (3-6)
-    for i in range(19, len(doc.paragraphs)):
-        p = doc.paragraphs[i]
-        # Clear text
-        for r in p.runs:
-            r.text = ""
-        p.text = ""
-
-    # Remove sample/instruction tables (keep table 0 = header, table 1 = cover info, table 2 = signature)
-    # We can't easily delete tables in python-docx, so we clear them
-    for ti in range(3, len(doc.tables)):
-        t = doc.tables[ti]
-        for row in t.rows:
-            for cell in row.cells:
-                for p in cell.paragraphs:
-                    p.text = ""
-
-    # Now add our content after the template front matter
-    # We'll add a page break and start writing
+    # Remove table 2 (signature block) too - not needed for a course doc
+    if len(doc.tables) > 2:
+        body.remove(doc.tables[2]._element)
 
     doc.add_page_break()
 
